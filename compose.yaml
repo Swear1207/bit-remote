@@ -1,0 +1,31 @@
+services:
+  bit-remote:
+    image: node:22-alpine
+    working_dir: /app
+    command: ["node", "server.mjs"]
+    user: "node"
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    env_file:
+      - ./config.env
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "43127"
+      DATA_DIR: /home/node/data
+    volumes:
+      - ./server.mjs:/app/server.mjs:ro
+      - ./clients.mjs:/app/clients.mjs:ro
+      - bit-data:/home/node
+      - ./public:/app/public:ro
+    ports:
+      - "43127:43127"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:43127/').then(r=>process.exit(r.status===401?0:1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+volumes:
+  bit-data:

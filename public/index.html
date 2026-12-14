@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f3f6fb">
+  <title>bit远程助手</title>
+  <link rel="icon" href="/icon.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="top"><div class="shell top-inner">
+    <a class="brand" href="/" aria-label="bit远程助手首页"><img src="/icon.svg" alt=""><span><strong>bit远程助手</strong><small>BIT REMOTE</small></span></a>
+    <button id="connection" class="connection" type="button"><i></i><span>正在连接</span></button>
+  </div></header>
+  <main class="shell">
+    <nav class="desktop-nav" aria-label="切换页面"><a href="#overview" data-nav="overview">概览</a><a href="#tasks" data-nav="tasks">任务</a></nav>
+      <div class="intro" id="intro"><div><h1>传输活动</h1></div><button class="primary" data-add><span data-icon="plus"></span>添加任务</button></div>
+      <div class="devices"><select id="scope" aria-label="选择下载器"><option value="">全部下载器</option></select><button class="secondary" id="manage">管理</button></div><p id="offline" role="status"></p><section id="overview"><div id="activity-status"><span data-icon="server"></span><div><small>连接状态</small><strong id="health">连接中</strong></div><span id="pulse" data-icon="pulse"></span></div><div class="overview-grid">
+        <article class="traffic">
+          <div class="panel-head"><div><h2>传输记录</h2><p>最近 60 秒</p></div><div class="live"><i></i>实时</div></div>
+        <div class="metrics">
+          <article class="metric"><div class="metric-title"><span class="metric-icon mint" data-icon="down"></span>下载速度</div><div class="value" id="download">—</div><p>本次下载 <strong id="download-total">—</strong></p></article>
+          <article class="metric"><div class="metric-title"><span class="metric-icon lilac" data-icon="up"></span>上传速度</div><div class="value" id="upload">—</div><p>本次上传 <strong id="upload-total">—</strong></p></article>
+        </div>
+          <div class="chart" id="chart" role="img" aria-label="最近一分钟下载和上传速度趋势">
+            <div class="axis-y" id="scale"></div><div class="plot"><svg viewBox="0 0 600 138" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="fade" x2="0" y2="1"><stop stop-color="#009eaa" stop-opacity=".36"/><stop offset="1" stop-color="#009eaa" stop-opacity="0"/></linearGradient><linearGradient id="rose" x2="0" y2="1"><stop stop-color="#f36781" stop-opacity=".32"/><stop offset="1" stop-color="#f36781" stop-opacity="0"/></linearGradient></defs><path id="area" fill="url(#fade)"/><path id="up-area" fill="url(#rose)"/><polyline id="down-line" class="down"/><polyline id="up-line" class="up"/></svg></div>
+            <div class="axis-x"><span>60 秒前</span><span>45 秒前</span><span>30 秒前</span><span>15 秒前</span><span>现在</span></div>
+          </div>
+
+        </article>
+      </div>
+    <div class="fleet-title"><h2>下载器</h2><a href="#tasks">查看任务 →</a></div><div id="fleet"></div></section>
+    <section id="tasks" hidden>
+      <div class="task-heading"><div><h2>任务 <span id="count">0</span></h2></div><button class="primary desktop-add" data-add>添加任务</button><button class="icon-btn refresh" id="refresh" aria-label="刷新任务" data-icon="refresh"></button></div>
+      <div class="task-panel">
+        <div class="toolbar"><div id="filters" aria-label="按状态筛选"></div><label class="search"><span data-icon="search"></span><input id="query" type="search" placeholder="名称、站点或路径" aria-label="搜索种子"></label></div>
+        <div class="task-tools"><button class="secondary" id="expand" aria-expanded="false">筛选与排序</button><span id="sizeSlot"></span></div><div class="criteria" hidden>
+          <select id="activity" aria-label="传输活动"><option value="">全部速率</option><option value="down">正在下载 ↓</option><option value="up">正在上传 ↑</option><option value="idle">无传输</option></select>
+          <select id="folder" aria-label="保存路径"><option value="">全部路径</option></select>
+          <select id="period" aria-label="添加时间"><option value="">全部时间</option><option value="1">最近 24 小时</option><option value="7">最近 7 天</option><option value="30">最近 30 天</option></select>
+          <select id="sort" aria-label="排序"><option value="">默认排序</option><option value="added_on">最新添加</option><option value="oldest">最早添加</option><option value="dlspeed">下载速度 ↓</option><option value="upspeed">上传速度 ↓</option><option value="size">文件大小 ↓</option><option value="progress">完成进度 ↓</option><option value="save_path">路径 A–Z</option></select>
+          <select id="pageSize" aria-label="每页种子数量">
+            <option value="50">每页 50 条</option>
+            <option value="500">每页 500 条</option>
+            <option value="1000">每页 1000 条</option><option value="all">显示全部</option>
+          </select>
+          <button id="reset" class="secondary">重置筛选</button>
+        </div>
+        <div class="select-bar">
+          <label><input type="checkbox" id="pageCheck"><span id="selectLabel">全选本页</span></label>
+          <button id="selectResults" class="secondary">全选筛选结果</button>
+          <button id="clearChecks" class="secondary">清空</button>
+        </div>
+        <div class="columns"><span>种子名称</span><span>进度</span><span>传输速率</span><span>操作</span></div>
+        <form id="pager" hidden>
+          <button type="button" class="secondary" id="previous">上一页</button>
+          <input type="number" id="page" aria-label="页码" min="1" inputmode="numeric" required>
+          <span id="pages"></span><button class="secondary">跳转</button>
+          <button type="button" class="secondary" id="next">下一页</button>
+        </form>
+        <div id="beforeRows"></div><div id="rows"></div><div id="afterRows"></div>
+        <button id="toTop" class="icon-btn" data-icon="up" aria-label="回到顶部" hidden></button>
+        <div id="commands" hidden>
+          <div><strong id="checkedCount"></strong><button id="cancelChecks">取消选择</button></div>
+          <div><button data-command="start">开始</button><button data-command="stop">暂停</button><button data-command="force">强制开始</button>
+          <button data-command="reannounce">强制重新汇报</button><button data-command="recheck">强制重新校验</button></div>
+        </div>
+      </div>
+    </section>
+    <footer><span>bit远程助手</span><span id="updated"></span></footer>
+  </main>
+  <nav class="bottom" aria-label="主导航"><a href="#overview" data-nav="overview"><span data-icon="grid"></span>概览</a><a href="#tasks" data-nav="tasks"><span data-icon="layers"></span>任务</a><button data-add><span data-icon="plus"></span>添加</button><button id="navManager"><span data-icon="server"></span>下载器</button></nav>
+  <dialog id="modal"><form id="form"><div class="modal-heading"><h2 id="modal-title"></h2><button class="icon-btn" type="button" id="close" aria-label="关闭" data-icon="close"></button></div><div id="modal-content"></div><p class="error" id="modal-error" role="alert"></p><div class="modal-actions"><button class="secondary" type="button" id="cancel">取消</button><button class="primary" id="submit">确认</button></div></form></dialog>
+  <dialog id="insight">
+    <div class="modal-heading"><h2 id="taskName"></h2><button id="exitDetail" class="icon-btn" aria-label="关闭详情" data-icon="close"></button></div>
+    <div class="segments"><button data-section="general">概况</button><button data-section="trackers">Tracker</button><button data-section="peers">对等节点</button><button data-section="files">文件</button></div>
+    <div id="facts"></div>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>
