@@ -1,10 +1,75 @@
-# bit远程助手 V3.1
+# bit远程助手
 
-面向手机浏览器的 qBittorrent 和 Transmission 多下载器管理工具。支持实时流量、跨页选择、添加种子、批量控制、辅种提醒和任务详情。
+用手机浏览器管理多台 qBittorrent 和 Transmission。支持实时流量、任务筛选、批量操作、辅种提醒和任务详情。下载文件保存在各自的下载器上。
 
-## Docker Compose 安装
+## Docker 安装
 
-准备一台支持 Docker Compose 的 NAS 或服务器。助手连接已有的 qBittorrent 或 Transmission，下载文件由对应下载器保存。宿主机无需安装 Node.js。
+适用于能运行 Linux 容器的 Docker Engine 或 Docker Desktop，包含 Linux 服务器、Windows、macOS 和支持 Docker 的 NAS。使用 Compose 时需要 Docker Compose v2 或兼容的图形管理工具。
+
+### 方法一 · 从源码构建
+
+[下载完整项目 ZIP](https://github.com/Swear1207/bit-remote/archive/refs/heads/main.zip) 并解压，在包含 Dockerfile 的目录打开终端。也可以用 Git 获取源码。
+
+```sh
+git clone https://github.com/Swear1207/bit-remote.git
+cd bit-remote
+```
+
+在项目目录创建名为 `.env` 的纯文本文件，使用自己的随机长密码替换示例文字。
+
+```dotenv
+BIT_PASSWORD='请替换为自己的随机密码'
+```
+
+将以下配置保存为 `compose.build.yaml`。图形管理工具中请选择包含源码的项目目录，再导入该文件。
+
+```yaml
+services:
+  bit-remote:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "43127:43127"
+    environment:
+      BIT_PASSWORD: "${BIT_PASSWORD:?Set BIT_PASSWORD in .env}"
+    volumes:
+      - bit-data:/home/node
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+volumes:
+  bit-data:
+```
+
+```sh
+docker compose -f compose.build.yaml up -d --build
+docker compose -f compose.build.yaml ps
+```
+
+### 方法二 · 仅使用 Docker 命令
+
+在解压后的项目目录准备好上述 `.env`，执行以下命令。
+
+```sh
+docker build -t bit-remote:local .
+docker run -d --name bit-remote --restart unless-stopped --env-file .env -p 43127:43127 -v bit-data:/home/node bit-remote:local
+```
+
+使用 `docker run --env-file` 时将密码直接写在等号后面，去掉示例的单引号。
+
+### 登录与接入
+
+本机打开 [http://localhost:43127](http://localhost:43127)，手机访问 `http://服务器局域网IP:43127`。用户名为 `bit`，密码为自己设置的 `BIT_PASSWORD`。端口已被占用时修改映射左侧的数字，例如 `43128:43127`。
+
+进入“下载器”，添加 qBittorrent WebUI（例如 `http://192.168.1.20:8080`）或 Transmission RPC（例如 `http://192.168.1.20:9091`）。请填写容器可以访问的实际地址。`127.0.0.1` 指向助手容器自身。外网建议通过 HTTPS 反向代理访问，保留 Authorization 和 WWW-Authenticate 请求与响应头。
+
+### 升级与数据
+
+下载器凭据保存在 `/home/node/data` 下的命名卷中，请妥善备份。升级时保持原 Compose 项目名和数据卷，避免使用 `down -v`。源码构建版更新代码后重新执行上面的构建启动命令。
+
+<details>
+<summary>已有源码挂载版及 NAS 图形界面安装</summary>
 
 ### 1. 下载完整项目
 
@@ -113,6 +178,9 @@ docker compose ps
 - **修改登录密码**：编辑 `config.env` 后重新创建容器，可执行 `docker compose up -d --force-recreate`。
 - **启动失败**：执行 `docker compose logs --tail=80 bit-remote`。找不到模块时检查项目目录和挂载路径。提示缺少密码时检查 `config.env` 文件名及 `BIT_PASSWORD` 是否为空。
 - **下载器离线**：核对 Web UI 或 RPC 端口、账号密码，并检查下载器是否允许助手容器所在网络访问。
+
+
+</details>
 
 ## 使用说明
 
