@@ -1,0 +1,47 @@
+name: Publish bit-remote
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish.yml']
+permissions:
+  contents: write
+  packages: write
+env:
+  IMAGE: ghcr.io/swear1207/bit-remote
+  VERSION: '3.1.0'
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test image and Compose
+        run: |
+          docker build -t bit-remote:test .
+          export BIT_PASSWORD=$(openssl rand -hex 16)
+          docker run -d --name test -p 127.0.0.1:43127:43127 --read-only -v bit-data:/home/node -e BIT_PASSWORD bit-remote:test
+          curl --retry 8 --retry-connrefused -fsS -u "bit:$BIT_PASSWORD" http://127.0.0.1:43127/api/overview >/dev/null
+          docker exec test node -e "require('fs').mkdirSync('/home/node/data',{recursive:true})"
+          docker compose -f compose.image.yaml config -q
+          docker rm -f test
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:${{ env.VERSION }}
+            ${{ env.IMAGE }}:latest
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "v$VERSION" --target "$GITHUB_SHA" --title "bit远程助手 v$VERSION" --notes "首次安装请下载 compose.image.yaml，设置 BIT_PASSWORD 后启动。已有源码挂载版请用 bit-remote-multi-v3.1.zip 覆盖更新。" compose.image.yaml bit-remote-multi-v3.1.zip
