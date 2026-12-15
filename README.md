@@ -16,7 +16,9 @@
 
 适用于能运行 Linux 容器的 Docker Engine 或 Docker Desktop，包含 Linux 服务器、Windows、macOS 和支持 Docker 的 NAS。使用 Compose 时需要 Docker Compose v2 或兼容的图形管理工具。
 
-### 推荐 · 直接拉取应用镜像
+### 直接拉取应用镜像
+
+> 如果拉取镜像时出现 `401` 或 `denied`，请使用下方**从源码构建**方式。该方式只需访问 Docker Hub 的官方 Node 镜像。
 
 支持 Linux AMD64 和 ARM64。在一个空目录中创建 `.env` 文件，设置自己的随机长密码。
 
