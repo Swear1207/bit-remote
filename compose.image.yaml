@@ -1,0 +1,16 @@
+services:
+  bit-remote:
+    image: ghcr.io/swear1207/bit-remote:3.1.0
+    restart: unless-stopped
+    ports:
+      - "43127:43127"
+    environment:
+      BIT_PASSWORD: "${BIT_PASSWORD:?Set BIT_PASSWORD in .env}"
+    volumes:
+      - bit-data:/home/node
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+volumes:
+  bit-data:
