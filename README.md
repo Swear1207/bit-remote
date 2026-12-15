@@ -2,6 +2,16 @@
 
 用手机浏览器管理多台 qBittorrent 和 Transmission。支持实时流量、任务筛选、批量操作、辅种提醒和任务详情。下载文件保存在各自的下载器上。
 
+## 手机界面
+
+以下截图使用演示数据，点击图片可查看原图。
+
+| 传输概览 | 任务列表 |
+| :---: | :---: |
+| [![实时速度和传输曲线](screenshots/overview.png)](screenshots/overview.png) | [![任务筛选与批量操作](screenshots/tasks.png)](screenshots/tasks.png) |
+| **任务详情** | **添加任务** |
+| [![任务进度与分享率](screenshots/detail.png)](screenshots/detail.png) | [![添加磁力链接或种子文件](screenshots/add.png)](screenshots/add.png) |
+
 ## Docker 安装
 
 适用于能运行 Linux 容器的 Docker Engine 或 Docker Desktop，包含 Linux 服务器、Windows、macOS 和支持 Docker 的 NAS。使用 Compose 时需要 Docker Compose v2 或兼容的图形管理工具。
