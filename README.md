@@ -6,7 +6,50 @@
 
 适用于能运行 Linux 容器的 Docker Engine 或 Docker Desktop，包含 Linux 服务器、Windows、macOS 和支持 Docker 的 NAS。使用 Compose 时需要 Docker Compose v2 或兼容的图形管理工具。
 
-### 方法一 · 从源码构建
+### 推荐 · 直接拉取应用镜像
+
+支持 Linux AMD64 和 ARM64。在一个空目录中创建 `.env` 文件，设置自己的随机长密码。
+
+```dotenv
+BIT_PASSWORD='请替换为自己的随机密码'
+```
+
+将以下内容保存为同一目录的 `compose.yaml`。也可以从 [GitHub Release](https://github.com/Swear1207/bit-remote/releases/tag/v3.1.0) 下载 [compose.image.yaml](https://github.com/Swear1207/bit-remote/releases/download/v3.1.0/compose.image.yaml) 并重命名为 `compose.yaml`。在图形管理工具中粘贴配置时，请在项目环境变量中设置 `BIT_PASSWORD`。
+
+```yaml
+services:
+  bit-remote:
+    image: ghcr.io/swear1207/bit-remote:3.1.0
+    restart: unless-stopped
+    ports:
+      - "43127:43127"
+    environment:
+      BIT_PASSWORD: "${BIT_PASSWORD:?Set BIT_PASSWORD in .env}"
+    volumes:
+      - bit-data:/home/node
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+volumes:
+  bit-data:
+```
+
+```sh
+docker compose pull
+docker compose up -d
+docker compose ps
+```
+
+仅使用 Docker 命令时，先将密码存入环境变量 `BIT_PASSWORD`，再运行以下命令。
+
+```sh
+docker run -d --name bit-remote --restart unless-stopped -e BIT_PASSWORD -p 43127:43127 -v bit-data:/home/node ghcr.io/swear1207/bit-remote:3.1.0
+```
+
+镜像同时提供 `latest` 标签。固定版本升级时修改版本号，再执行 `docker compose pull` 和 `docker compose up -d`。如果访问 GHCR 受限，可用下方源码构建方式。已有源码挂载版升级请保留原项目和卷。
+
+### 备选 · 从源码构建
 
 [下载完整项目 ZIP](https://github.com/Swear1207/bit-remote/archive/refs/heads/main.zip) 并解压，在包含 Dockerfile 的目录打开终端。也可以用 Git 获取源码。
 
@@ -47,7 +90,7 @@ docker compose -f compose.build.yaml up -d --build
 docker compose -f compose.build.yaml ps
 ```
 
-### 方法二 · 仅使用 Docker 命令
+### 从源码构建并用 docker run 启动
 
 在解压后的项目目录准备好上述 `.env`，执行以下命令。
 
